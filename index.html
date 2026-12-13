@@ -2,12 +2,16 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>第 21 屆 專題網站入口｜中國科技大學視覺傳達設計系新竹校區</title>
-<meta name="description" content="中國科技大學視覺傳達設計系新竹校區 第 21 屆畢業專題 各組網站入口">
+<meta name="description" content="中國科技大學視覺傳達設計系新竹校區 第 21 屆畢業專題：一座展場的平面圖，四個展位，四個網站。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Sans+TC:wght@300;400;500&family=Noto+Serif+TC:wght@400;600;900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 :root{
   --bg:#f3efe7; --paper:#fbf8f2; --ink:#1d1b18; --ink-2:#4a453e; --mute:#8d857a; --line:#d9d1c4; --accent:#b4432e;
@@ -15,7 +19,9 @@
   --serif:'Noto Serif TC','Songti TC',serif;
   --latin:'Cormorant Garamond','Noto Serif TC',Georgia,serif;
   --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
-  --gx:clamp(20px,3.2vw,48px);
+  --gx:clamp(20px,3vw,44px);
+  --wall:5px; --part:2px;
+  --ease:cubic-bezier(.2,.8,.2,1);
 }
 @media (prefers-color-scheme:dark){
   :root{ --bg:#14120e; --paper:#1c1915; --ink:#f0ebe2; --ink-2:#cfc7ba; --mute:#958c7f; --line:#36302a; --accent:#e47a60; }
@@ -24,134 +30,792 @@
 html{-webkit-text-size-adjust:100%}
 body{background:var(--bg);color:var(--ink);font:400 16px/1.75 var(--sans);-webkit-font-smoothing:antialiased;
   height:100vh;height:100svh;display:flex;flex-direction:column;overflow:hidden;position:relative}
-/* 紙紋與外框 */
-body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;mix-blend-mode:multiply;
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;mix-blend-mode:multiply;z-index:0;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .4 0 0 0 0 .33 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-
 a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .wrap{width:100%;padding:0 var(--gx)}
 
-.bar .wrap{display:flex;justify-content:space-between;align-items:center;height:clamp(40px,5.5vh,52px);font:400 10.5px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--mute);border-bottom:1px solid var(--line)}
+/* ---------- 頁首條 ---------- */
+.bar .wrap{display:flex;justify-content:space-between;align-items:center;height:clamp(38px,5vh,48px);font:400 10.5px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--mute);border-bottom:1px solid var(--line)}
 .bar b{color:var(--ink);font-weight:500}
 .bar .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-right:10px;vertical-align:1px}
 
-header .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:end;padding-top:clamp(20px,4.5vh,52px);padding-bottom:clamp(16px,3.2vh,34px)}
-.school{font:400 clamp(12.5px,1.05vw,15px)/1.6 var(--serif);letter-spacing:.3em;color:var(--ink-2);display:flex;align-items:center;gap:14px}
-.school::before{content:"";width:28px;height:1px;background:var(--accent)}
-h1{margin-top:clamp(8px,1.6vh,16px);font:900 clamp(34px,min(4.6vw,7.4vh),70px)/1.05 var(--serif);letter-spacing:.03em;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 .32em}
-h1 .ed{display:inline-flex;align-items:baseline;gap:.12em;font-weight:600}
-h1 .num{font:500 italic 1.45em/.8 var(--latin);color:var(--accent);letter-spacing:-.02em}
-h1 .sep{width:.5em;height:1px;background:var(--ink);align-self:center;opacity:.6}
-.side{display:flex;flex-direction:column;gap:clamp(10px,1.8vh,18px)}
-.lead{font:300 clamp(13.5px,1.05vw,15.5px)/1.95 var(--sans);color:var(--ink-2);letter-spacing:.04em}
+/* ---------- 版面：左說明＋右平面圖 ---------- */
+.stage{flex:1;min-height:0;display:grid;grid-template-columns:minmax(280px,25%) minmax(0,1fr);gap:clamp(24px,3.4vw,60px);padding-top:clamp(16px,3vh,34px);padding-bottom:clamp(14px,2.6vh,28px);position:relative;z-index:1}
+
+.info{display:flex;flex-direction:column;min-height:0}
+.school{font:400 clamp(12px,.95vw,14px)/1.6 var(--serif);letter-spacing:.28em;color:var(--ink-2);display:flex;align-items:center;gap:12px}
+.school::before{content:"";width:24px;height:1px;background:var(--accent);flex:none}
+h1{margin-top:clamp(8px,1.6vh,16px);font:900 clamp(30px,min(3.3vw,6vh),54px)/1.08 var(--serif);letter-spacing:.03em}
+h1 .ed{display:flex;align-items:baseline;gap:.12em;font-weight:600;font-size:.62em;letter-spacing:.06em}
+h1 .num{font:500 italic 1.9em/.8 var(--latin);color:var(--accent);letter-spacing:-.02em}
+.lead{margin-top:clamp(12px,2vh,20px);font:300 clamp(13px,.98vw,14.5px)/1.95 var(--sans);color:var(--ink-2);letter-spacing:.04em}
 .lead em{font-style:normal;color:var(--ink);font-weight:500;background:linear-gradient(transparent 62%,color-mix(in srgb,var(--accent) 18%,transparent) 0)}
-.meta{display:flex;border-top:1px solid var(--line);padding-top:10px;gap:28px;font:400 10px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--mute);align-items:baseline}
-.meta b{font:500 26px/1 var(--latin);color:var(--ink);letter-spacing:0;margin-right:8px}
 
-main{flex:1;min-height:0;display:flex;flex-direction:column;padding-bottom:clamp(10px,2vh,22px)}
-.sec{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--ink);padding-top:10px;margin-bottom:clamp(10px,2vh,20px);font:400 10.5px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
-.sec b{color:var(--ink);font-weight:500}
-.grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2vw,30px)}
-.card{display:flex;flex-direction:column;min-height:0;opacity:0;transform:translateY(12px);animation:rise .9s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i)*.09s + .15s)}
-@keyframes rise{to{opacity:1;transform:none}}
-.top{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:8px}
-.no{font:500 italic 26px/1 var(--latin);color:var(--ink)}
-.en{font:400 9.5px/1.2 var(--mono);letter-spacing:.18em;color:var(--mute);text-align:right}
-.cover{position:relative;flex:1;min-height:120px;overflow:hidden;background:var(--line)}
-.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
-.cover::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.07);pointer-events:none}
-.cover::before{content:"";position:absolute;inset:8px;border:1px solid rgba(255,255,255,.55);z-index:1;pointer-events:none;opacity:0;transition:opacity .5s}
-.enter{position:absolute;z-index:2;left:12px;right:12px;bottom:12px;display:flex;justify-content:space-between;align-items:center;padding:10px 13px;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font:500 10.5px/1 var(--mono);letter-spacing:.18em;color:var(--ink);transform:translateY(calc(100% + 16px));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
-.enter i{font-style:normal;color:var(--accent);transition:transform .4s}
-.txt{padding-top:clamp(10px,1.6vh,16px);display:flex;flex-direction:column;gap:4px}
-.txt h2{font:600 clamp(17px,1.45vw,22px)/1.3 var(--serif);letter-spacing:.05em}
-.txt p{font:300 13px/1.75 var(--sans);color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:3.5em}
-.rule{height:1px;background:var(--line);margin-top:8px;position:relative;overflow:hidden}
-.rule::after{content:"";position:absolute;inset:0;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
-a.card:hover .cover img,a.card:focus-visible .cover img{transform:scale(1.05)}
-a.card:hover .cover::before{opacity:1}
-a.card:hover .enter,a.card:focus-visible .enter{transform:none}
-a.card:hover .enter i{transform:translateX(4px)}
-a.card:hover .rule::after,a.card:focus-visible .rule::after{transform:scaleX(1)}
-a.card:focus-visible{outline:2px solid var(--accent);outline-offset:6px}
-.card.soon .cover{display:grid;place-items:center;font:400 11px/1 var(--mono);letter-spacing:.2em;color:var(--mute)}
-.card.soon{filter:grayscale(1);opacity:.55}
+/* 圖例：四個招牌動詞 */
+.legend{list-style:none;margin-top:clamp(14px,2.6vh,26px);border-top:1px solid var(--ink)}
+.legend a{display:grid;grid-template-columns:2.2em 2.1em minmax(0,1fr);align-items:center;gap:10px;padding:clamp(7px,1.2vh,11px) 0;border-bottom:1px solid var(--line);transition:background .3s}
+.legend .ln{font:500 italic 19px/1 var(--latin)}
+.legend .lv{width:2.1em;height:2.1em;display:grid;place-items:center;border:1px solid var(--ink);font:600 15px/1 var(--serif);transition:background .3s,color .3s,border-color .3s}
+.legend .lt{font:400 12.5px/1.45 var(--sans);color:var(--ink-2);letter-spacing:.03em}
+.legend .lt b{display:block;font:600 13.5px/1.4 var(--serif);color:var(--ink);letter-spacing:.06em}
+.legend a.on .lv,.legend a:focus-visible .lv{background:var(--bc);border-color:var(--bc);color:#fff}
+.legend a:focus-visible{outline:none;background:color-mix(in srgb,var(--bc) 8%,transparent)}
 
-footer .wrap{display:flex;justify-content:space-between;gap:16px;align-items:center;height:clamp(34px,4.6vh,44px);border-top:1px solid var(--line);font:400 10.5px/1 var(--mono);letter-spacing:.08em;color:var(--mute)}
+/* 圖框標題欄 */
+.tblock{margin-top:auto;border:1px solid var(--ink);display:grid;grid-template-columns:1fr 1fr;font:400 9.5px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.tblock>div{padding:7px 9px;border-top:1px solid var(--line)}
+.tblock>div:nth-child(odd){border-right:1px solid var(--line)}
+.tblock>div:nth-child(-n+2){border-top:0}
+.tblock b{display:block;margin-top:3px;font:500 15px/1.15 var(--latin);letter-spacing:.02em;color:var(--ink);text-transform:none}
+.tblock b.zh{font:600 13px/1.3 var(--serif);letter-spacing:.08em}
+.tblock .wide{grid-column:1/-1;border-right:0!important;display:flex;justify-content:space-between;align-items:end}
 
-@media (hover:none){.enter{transform:none}}
-/* 視窗太小時改成可捲動 */
-@media (max-width:1000px),(max-height:600px){
+/* ---------- 平面圖 ---------- */
+.plan{position:relative;min-height:0;display:flex;flex-direction:column}
+.sheet-h{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--ink);padding-top:9px;font:400 10.5px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+.sheet-h b{color:var(--ink);font-weight:500}
+.drawing{flex:1;min-height:0;position:relative;padding:34px 10px 48px 44px}
+/* 尺寸線 */
+.dim{position:absolute;font:400 9.5px/1 var(--mono);letter-spacing:.14em;color:var(--mute);display:flex;align-items:center;justify-content:center}
+.dim::before{content:"";position:absolute;background:var(--mute);opacity:.7}
+.dim span{position:relative;background:var(--bg);padding:0 8px}
+.dim.x{left:44px;right:10px;top:10px;height:12px;border-left:1px solid var(--mute);border-right:1px solid var(--mute)}
+.dim.x::before{left:0;right:0;top:50%;height:1px}
+.dim.y{top:34px;bottom:48px;left:12px;width:12px;border-top:1px solid var(--mute);border-bottom:1px solid var(--mute)}
+.dim.y::before{top:0;bottom:0;left:50%;width:1px}
+.dim.y span{writing-mode:vertical-rl;padding:8px 0}
+.north{position:absolute;right:14px;bottom:4px;width:30px;height:40px;color:var(--ink)}
+
+.floor{position:absolute;inset:34px 10px 48px 44px;border:var(--wall) solid var(--ink);display:grid;grid-template-columns:minmax(0,1fr) clamp(54px,8%,104px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"b1 aisle b2" "b3 aisle b4"}
+.aisle{grid-area:aisle;position:relative}
+.aisle .lbl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-90deg);white-space:nowrap;font:400 9.5px/1 var(--mono);letter-spacing:.42em;color:var(--mute)}
+/* 入口缺口 */
+.entry{position:absolute;bottom:calc(var(--wall)*-1);height:var(--wall);background:var(--bg);z-index:3}
+.entry::before,.entry::after{content:"";position:absolute;top:0;width:var(--wall);height:calc(var(--wall) + 9px);background:var(--ink)}
+.entry::before{left:0}.entry::after{right:0}
+.entry-t{position:absolute;bottom:-40px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:3px;font:400 9.5px/1 var(--mono);letter-spacing:.3em;color:var(--ink);white-space:nowrap}
+.entry-t svg{width:12px;height:14px}
+.entry-t small{font:400 11px/1 var(--serif);letter-spacing:.4em;color:var(--ink-2)}
+
+/* 走道路徑（滑過展位時，從入口走到門口） */
+.walk{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:visible}
+.walk path{fill:none;stroke:var(--bc,var(--accent));stroke-width:1.6;stroke-dasharray:1 7;stroke-linecap:round;opacity:0;transition:opacity .35s}
+.walk path.on{opacity:1;animation:march 1.6s linear infinite}
+.walk circle{fill:var(--bc,var(--accent));opacity:0;transition:opacity .35s}
+.walk circle.on{opacity:1}
+@keyframes march{to{stroke-dashoffset:-16}}
+
+/* 展位 */
+.booth{--bt:#fff;--bi:#222;--bc:#b4432e;position:relative;background:var(--bt);color:var(--bi);isolation:isolate;outline:none;cursor:pointer;
+  opacity:0;animation:lit .9s var(--ease) forwards;animation-delay:calc(var(--i)*.1s + .15s)}
+@keyframes lit{from{opacity:0;filter:brightness(.6)}to{opacity:1;filter:none}}
+.booth[data-pos="1"]{grid-area:b1;border-right:var(--part) solid var(--ink);border-bottom:var(--part) solid var(--ink)}
+.booth[data-pos="2"]{grid-area:b2;border-left:var(--part) solid var(--ink);border-bottom:var(--part) solid var(--ink)}
+.booth[data-pos="3"]{grid-area:b3;border-right:var(--part) solid var(--ink)}
+.booth[data-pos="4"]{grid-area:b4;border-left:var(--part) solid var(--ink)}
+.booth canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0}
+/* 紙紋與展位內框 */
+.booth::before{content:"";position:absolute;inset:10px;border:1px solid color-mix(in srgb,var(--bi) 14%,transparent);z-index:1;pointer-events:none;transition:inset .6s var(--ease),border-color .6s}
+.booth::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(to top,color-mix(in srgb,var(--bt) 92%,transparent) 0,color-mix(in srgb,var(--bt) 0%,transparent) 46%)}
+.booth:hover::before,.booth:focus-visible::before,.booth.on::before{inset:6px;border-color:color-mix(in srgb,var(--bc) 70%,transparent)}
+.booth:focus-visible{box-shadow:inset 0 0 0 3px var(--bc)}
+
+/* 門：牆上開口＋門扇弧線 */
+.door{position:absolute;z-index:2;top:50%;width:clamp(28px,15%,58px);aspect-ratio:1;pointer-events:none;color:var(--ink)}
+.door svg{width:100%;height:100%;overflow:visible;display:block}
+.door svg .leaf{transition:transform .6s var(--ease);transform-origin:var(--hx) var(--hy)}
+.booth[data-pos="1"] .door,.booth[data-pos="3"] .door{right:calc(var(--part)*-1)}
+.booth[data-pos="2"] .door,.booth[data-pos="4"] .door{left:calc(var(--part)*-1)}
+.booth[data-pos="1"] .door,.booth[data-pos="2"] .door{top:auto;bottom:16%}
+.booth[data-pos="3"] .door,.booth[data-pos="4"] .door{top:16%}
+.door .gap{fill:var(--bg)}
+
+/* 展位文字 */
+.b-tag{position:absolute;z-index:3;left:clamp(14px,1.6vw,24px);bottom:clamp(14px,2vh,22px);right:26%;display:flex;align-items:flex-end;gap:12px}
+.b-no{flex:none;width:42px;height:42px;border:1.2px solid currentColor;border-radius:50%;display:grid;place-items:center;font:500 italic 21px/1 var(--latin);position:relative}
+.b-no::after{content:"";position:absolute;left:4px;right:4px;top:50%;height:1px;background:currentColor;opacity:.4}
+.b-no span{position:relative;top:-7px}
+.b-no small{position:absolute;bottom:4px;font:500 7px/1 var(--mono);letter-spacing:.1em;font-style:normal}
+.b-txt{min-width:0}
+.b-en{display:block;font:500 9px/1.3 var(--mono);letter-spacing:.2em;opacity:.62;margin-bottom:4px}
+.b-name{display:block;font:600 clamp(16px,1.45vw,23px)/1.2 var(--serif);letter-spacing:.06em}
+.b-meta{position:absolute;z-index:3;left:clamp(14px,1.6vw,24px);top:clamp(14px,2vh,20px);font:400 9px/1.6 var(--mono);letter-spacing:.18em;opacity:.55;text-transform:uppercase}
+.b-url{display:block;text-transform:none;letter-spacing:.06em}
+
+/* 滑過：預告招牌動詞 */
+.b-verb{position:absolute;z-index:3;top:clamp(12px,1.8vh,18px);right:clamp(12px,1.4vw,20px);display:flex;align-items:center;gap:10px;flex-direction:row-reverse;pointer-events:none}
+.b-verb i{font-style:normal;width:46px;height:46px;display:grid;place-items:center;background:var(--bc);color:#fff;font:900 24px/1 var(--serif);transform:scale(.6) rotate(-8deg);opacity:0;transition:transform .5s var(--ease),opacity .35s}
+.b-verb span{font:500 12.5px/1.5 var(--serif);letter-spacing:.08em;max-width:13em;text-align:right;opacity:0;transform:translateX(8px);transition:opacity .45s .08s,transform .5s .08s var(--ease)}
+.booth:hover .b-verb i,.booth:focus-visible .b-verb i,.booth.on .b-verb i{transform:none;opacity:1}
+.booth:hover .b-verb span,.booth:focus-visible .b-verb span,.booth.on .b-verb span{opacity:1;transform:none}
+.b-go{position:absolute;z-index:3;right:clamp(14px,1.6vw,24px);bottom:clamp(14px,2vh,22px);font:500 10px/1 var(--mono);letter-spacing:.2em;display:flex;align-items:center;gap:8px;opacity:0;transform:translateY(6px);transition:opacity .4s,transform .5s var(--ease)}
+.b-go i{font-style:normal;color:var(--bc);transition:transform .4s}
+.booth:hover .b-go,.booth:focus-visible .b-go,.booth.on .b-go{opacity:1;transform:none}
+.booth:hover .b-go i{transform:translateX(4px)}
+
+/* 觀眾帶走的東西 */
+.b-left{position:absolute;z-index:3;left:clamp(18px,2vw,30px);top:clamp(58px,26%,120px);max-width:min(34%,210px);background:color-mix(in srgb,var(--bt) 86%,#fff);color:var(--bi);border:1px solid color-mix(in srgb,var(--bi) 22%,transparent);padding:9px 11px 10px;box-shadow:0 8px 22px -14px rgba(0,0,0,.45);transform:rotate(-1.6deg);transform-origin:top center;transition:transform .5s var(--ease)}
+.b-left[hidden]{display:none}
+.b-left::before{content:"";position:absolute;top:-5px;left:50%;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:var(--bc);box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.b-left small{display:block;font:500 8.5px/1.2 var(--mono);letter-spacing:.2em;opacity:.6;margin-bottom:5px}
+.b-left b{display:block;font:600 13px/1.45 var(--serif);letter-spacing:.04em}
+.b-left em{display:block;font:400 11px/1.5 var(--sans);font-style:normal;opacity:.75;margin-top:2px}
+.b-left .dots{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
+.b-left .dots i{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.b-left.new{animation:pin .8s var(--ease)}
+@keyframes pin{from{transform:translateY(-14px) rotate(-6deg);opacity:0}}
+.booth:hover .b-left{transform:rotate(0) translateY(-4px)}
+
+/* 走進展位（點下去時） */
+.booth.enter .door .leaf{transform:rotate(var(--swing))}
+.booth .flash{position:absolute;inset:0;z-index:2;background:var(--bc);opacity:0;pointer-events:none}
+.booth.enter .flash{animation:flash .9s var(--ease)}
+@keyframes flash{0%{opacity:0}25%{opacity:.18}100%{opacity:0}}
+
+footer{position:relative;z-index:1}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;align-items:center;height:clamp(32px,4.4vh,42px);border-top:1px solid var(--line);font:400 10.5px/1 var(--mono);letter-spacing:.08em;color:var(--mute)}
+footer a{border-bottom:1px solid var(--line);padding-bottom:2px}
+footer a:hover{color:var(--ink);border-color:var(--ink)}
+
+/* ---------- 展場模式 ?kiosk ---------- */
+.kiosk-only{display:none}
+body.kiosk .kiosk-only{display:revert}
+body.kiosk .no-kiosk{display:none!important}
+body.kiosk{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:default}
+body.kiosk .b-name{font-size:clamp(20px,1.9vw,30px)}
+body.kiosk .b-no{width:52px;height:52px;font-size:25px}
+body.kiosk .legend .lt{font-size:14px}
+body.kiosk .legend .lt b{font-size:16px}
+body.kiosk .legend .lv{font-size:18px}
+body.kiosk .b-go{opacity:1;transform:none;font-size:12px;background:var(--bc);color:#fff;padding:12px 16px}
+body.kiosk .b-go i{color:#fff}
+
+#attract{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 82%,transparent);transition:opacity .7s var(--ease),visibility .7s}
+#attract.off{opacity:0;visibility:hidden}
+#attract .in{text-align:center;display:flex;flex-direction:column;align-items:center;gap:18px}
+#attract .k1{font:400 13px/1.6 var(--serif);letter-spacing:.4em;color:var(--ink-2)}
+#attract .k2{font:900 clamp(48px,7vw,104px)/1.05 var(--serif);letter-spacing:.06em}
+#attract .k2 em{font:500 italic 1.3em/.8 var(--latin);color:var(--accent);font-style:italic}
+#attract .k3{margin-top:22px;display:flex;align-items:center;gap:16px;font:500 14px/1 var(--mono);letter-spacing:.32em;color:var(--ink)}
+#attract .k3 i{width:56px;height:56px;border-radius:50%;border:1.5px solid var(--accent);position:relative}
+#attract .k3 i::before,#attract .k3 i::after{content:"";position:absolute;inset:-1.5px;border-radius:50%;border:1.5px solid var(--accent);animation:ring 2.4s var(--ease) infinite}
+#attract .k3 i::after{animation-delay:1.2s}
+@keyframes ring{from{transform:scale(1);opacity:.8}to{transform:scale(2.2);opacity:0}}
+#attract .k4{font:400 15px/1.6 var(--serif);letter-spacing:.3em;color:var(--ink-2)}
+
+#room{position:fixed;inset:0;z-index:30;background:var(--paper);display:flex;flex-direction:column;clip-path:circle(0 at var(--rx,50%) var(--ry,50%));visibility:hidden;transition:clip-path .8s var(--ease),visibility 0s .8s}
+#room.on{clip-path:circle(150% at var(--rx,50%) var(--ry,50%));visibility:visible;transition:clip-path .8s var(--ease),visibility 0s}
+#room .rbar{flex:none;height:76px;display:flex;align-items:center;gap:20px;padding:0 18px;background:var(--bg);border-bottom:var(--part) solid var(--ink)}
+#room .back{height:52px;padding:0 24px 0 18px;display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--bg);font:600 17px/1 var(--serif);letter-spacing:.12em}
+#room .back svg{width:20px;height:20px}
+#room .rname{display:flex;align-items:baseline;gap:14px}
+#room .rname i{font:500 italic 30px/1 var(--latin);color:var(--rc,var(--accent))}
+#room .rname b{font:600 22px/1 var(--serif);letter-spacing:.08em}
+#room .rname small{font:400 11px/1 var(--mono);letter-spacing:.2em;color:var(--mute)}
+#room .rhint{margin-left:auto;font:400 12px/1 var(--mono);letter-spacing:.16em;color:var(--mute)}
+#room iframe{flex:1;width:100%;border:0;background:#fff}
+
+#idle{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(20,18,14,.55);opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}
+#idle.on{opacity:1;visibility:visible}
+#idle .box{background:var(--paper);color:var(--ink);padding:40px 56px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;border:var(--part) solid var(--ink)}
+#idle svg{width:96px;height:96px}
+#idle svg circle{fill:none;stroke-width:3}
+#idle .t{font:600 26px/1.3 var(--serif);letter-spacing:.1em}
+#idle .s{font:400 14px/1.6 var(--sans);color:var(--ink-2)}
+#idle .n{font:500 italic 40px/1 var(--latin)}
+
+/* ---------- 視窗較小：改成可捲動 ---------- */
+@media (max-width:1080px),(max-height:620px){
   body{height:auto;overflow:visible}
-  main{flex:none}
-  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 24px}
-  .cover{flex:none;aspect-ratio:4/3}
-  header .wrap{grid-template-columns:1fr;gap:20px}
+  .stage{grid-template-columns:1fr;gap:28px}
+  .info{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px 40px;align-items:start}
+  .info>.hgroup{grid-column:1}
+  .legend{grid-column:2;grid-row:1/3;margin-top:0}
+  .tblock{display:none}
+  .drawing{flex:none;height:min(78vw,640px)}
 }
-@media (max-width:600px){
-
+@media (max-width:700px){
   .wrap{padding:0 16px}
   .bar .wrap span:last-child,footer .wrap span:last-child{display:none}
   .school{letter-spacing:.14em}
-  .grid{grid-template-columns:1fr;gap:36px}
-  .cover{aspect-ratio:16/10}
+  .info{display:flex}
+  .legend{margin-top:20px}
+  .drawing{height:auto;padding:28px 0 52px 0}
+  .dim,.north{display:none}
+  .floor{position:relative;inset:auto;grid-template-columns:44px minmax(0,1fr);grid-template-rows:repeat(4,clamp(210px,62vw,280px));grid-template-areas:"aisle b1" "aisle b2" "aisle b3" "aisle b4"}
+  .booth[data-pos]{border:0;border-left:var(--part) solid var(--ink)}
+  .booth[data-pos]:not([data-pos="4"]){border-bottom:var(--part) solid var(--ink)}
+  .booth[data-pos] .door{left:calc(var(--part)*-1);right:auto;top:auto;bottom:18%}
+  .b-tag{right:16px}
+  .b-left{top:52px;max-width:46%}
+  .b-verb span{display:none}
   footer .wrap{height:auto;padding-top:16px;padding-bottom:24px}
 }
-@media (prefers-reduced-motion:reduce){.card{animation:none;opacity:1;transform:none}.cover img,.enter,.rule::after{transition:none}}
+@media (hover:none){.b-go{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  .booth{animation:none;opacity:1}
+  .walk path.on{animation:none}
+  #room,#room.on{transition:none}
+  #attract .k3 i::before,#attract .k3 i::after{animation:none}
+}
 </style>
-<link rel="icon" href="favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
 </head>
 <body>
-<div class="bar"><div class="wrap"><span><i class="dot"></i><b>CUTE · VCD</b>&nbsp;&nbsp;Hsinchu Campus</span><span>Graduation Projects · Web Edition</span></div></div>
+<div class="bar"><div class="wrap"><span><i class="dot"></i><b>CUTE · VCD</b>&nbsp;&nbsp;Hsinchu Campus</span><span>Graduation Projects · Exhibition Plan</span></div></div>
 
-<header>
-  <div class="wrap">
-    <div>
+<div class="stage wrap">
+  <aside class="info">
+    <div class="hgroup">
       <div class="school">中國科技大學視覺傳達設計系新竹校區</div>
-      <h1><span class="ed">第<span class="num">21</span>屆</span><span class="sep"></span><span>專題網站入口</span></h1>
+      <h1><span class="ed">第<span class="num">21</span>屆</span>專題網站入口</h1>
+      <p class="lead">這是一座展場的平面圖。四個展位都還<em>亮著、動著</em>——滑過去，看看每一組要你親手做什麼；點進去，就走進那一組的世界。<span class="no-kiosk">回來時，你帶走的東西會留在展位上。</span></p>
     </div>
-    <div class="side">
-      <p class="lead">四組畢業專題，把各自追問的題目做成<em>可以走進去的網站</em>——從墓葬與告別、毛孩的一生、山林裡的毒菇，到灰燼裡重新長出的花。點選封面，進入每一組的世界。</p>
-      <div class="meta"><span><b id="n-all">0</b>Projects</span><span><b id="n-live">0</b>Online</span><span style="margin-left:auto">Class 21</span></div>
+    <ul class="legend" id="legend" aria-label="四組的招牌動作"></ul>
+    <div class="tblock" aria-hidden="true">
+      <div>圖名 Title<b class="zh">展場平面圖</b></div>
+      <div>圖號 Sheet<b>A — 01</b></div>
+      <div>比例 Scale<b>1 : 100</b></div>
+      <div>展位 Booths<b id="n-all">04</b></div>
+      <div class="wide"><span>第 21 屆畢業專題 · Web Edition<b class="zh">視覺傳達設計系新竹校區</b></span><span id="n-date">2026.12</span></div>
     </div>
+  </aside>
+
+  <main class="plan">
+    <div class="sheet-h"><span><b>Plan</b> · 展場平面圖</span><span class="no-kiosk">Hover to preview · Click to enter</span><span class="kiosk-only">Touch a booth to enter</span></div>
+    <div class="drawing" id="drawing">
+      <div class="dim x" aria-hidden="true"><span>24 000</span></div>
+      <div class="dim y" aria-hidden="true"><span>16 000</span></div>
+      <svg class="north" viewBox="0 0 30 40" aria-hidden="true"><circle cx="15" cy="24" r="11" fill="none" stroke="currentColor" stroke-width="1"/><path d="M15 8 L20 30 L15 26 L10 30 Z" fill="currentColor"/><text x="15" y="6" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="7" fill="currentColor">N</text></svg>
+      <div class="floor" id="floor">
+        <div class="aisle" aria-hidden="true"><span class="lbl">AISLE · 走道</span></div>
+        <svg class="walk" id="walk" aria-hidden="true"><path id="walkP"/><circle id="walkC" r="4"/></svg>
+      </div>
+    </div>
+  </main>
+</div>
+
+<footer><div class="wrap"><span>網站內容與插圖皆為各組學生創作，版權屬各組所有。</span><span class="no-kiosk"><a href="qr.html">實體作品 QR 碼</a>&nbsp;&nbsp;·&nbsp;&nbsp;CUTE VCD · Class 21</span></div></footer>
+
+<!-- 展場模式 -->
+<div id="attract" class="kiosk-only off" role="button" tabindex="0" aria-label="觸碰開始參觀">
+  <div class="in">
+    <div class="k1">中國科技大學視覺傳達設計系新竹校區</div>
+    <div class="k2">第<em>21</em>屆 畢業專題</div>
+    <div class="k4">四個展位 · 四種親手做的事</div>
+    <div class="k3"><i></i>TOUCH TO ENTER · 觸碰開始</div>
   </div>
-</header>
-
-<main class="wrap">
-  <div class="sec"><span><b>Index</b> · 作品索引</span><span>Select a project</span></div>
-  <div class="grid" id="grid"></div>
-</main>
-
-<footer><div class="wrap"><span>網站內容與插圖皆為各組學生創作，版權屬各組所有。</span><span>CUTE VCD · Class 21</span></div></footer>
+</div>
+<div id="room" aria-hidden="true">
+  <div class="rbar">
+    <button class="back" id="back" type="button"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4 6 10l6 6"/></svg>回到展場</button>
+    <div class="rname"><i id="rNo"></i><b id="rName"></b><small id="rEn"></small></div>
+    <span class="rhint">90 秒沒有操作，會回到開場</span>
+  </div>
+  <iframe id="frame" title="展位內容" allow="autoplay; fullscreen; camera; microphone; accelerometer; gyroscope"></iframe>
+</div>
+<div id="idle" role="alertdialog" aria-label="還在嗎">
+  <div class="box">
+    <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" stroke="var(--line)"/><circle id="idleRing" cx="50" cy="50" r="44" stroke="var(--accent)" stroke-dasharray="276.5" stroke-dashoffset="0" transform="rotate(-90 50 50)"/><text id="idleN" x="50" y="62" text-anchor="middle" font-family="Cormorant Garamond,serif" font-style="italic" font-size="36" fill="currentColor">15</text></svg>
+    <div class="t">還在參觀嗎？</div>
+    <div class="s">碰一下畫面繼續。時間到會回到開場，<br>並清除這台電腦上剛剛的紀錄，留給下一位觀眾。</div>
+  </div>
+</div>
 
 <script>
-/* 新增一組：在下面加一筆。
-   url 填 repo 名稱（例如 'dugu/'）；還沒上線就留空字串 ''，會顯示「準備中」。（外部網址也可以，例如 02 組自己的 GitHub）
-   cover 放在 covers/ 資料夾裡；pos 是封面裁切的水平位置（0%＝最左、50%＝置中）。
-   四組以上會自動換列（桌機一列四組）。 */
+/* ============================================================
+   第 21 屆 專題網站入口：展場平面圖
+   新增或修改一組：改下面 SITES。
+   - pos：展位位置 1 左上、2 右上、3 左下、4 右下
+   - url：網站網址（repo 名稱如 'dugu/'，或外部網址）
+   - verb／say：滑過時預告的招牌動詞與一句話
+   - tint／ink／color：展位底色、文字色、重點色（取自各組網站）
+   - mini：展位裡的小縮影（glyph 字、dog 狗、spore 孢子、incense 香）
+   ============================================================ */
 const SITES = [
-  { no:'01', name:'GOOD拜 未知國度', en:'GOODBAI', desc:'墓葬文化 × 推測設計，走進四冊國度。', url:'goodbai/', cover:'covers/goodbai.jpg', pos:'50%' },
-  { no:'02', name:'毛²評估所', en:'MAOMAO', desc:'狗狗評估與一生模擬，認識陪伴的責任。', url:'https://1125445012-collab.github.io/mao/', cover:'covers/maomao-card.jpg', pos:'50%' },
-  { no:'03', name:'讀菇', en:'READ THE MUSHROOMS', desc:'穿過樹冠走進森林，認識 21 種台灣毒菇與三種毒性；再沿卷軸《毒菇山行》從溪谷爬到 3,000 公尺雪線。', url:'dugu/', cover:'covers/dugu-card.jpg', pos:'50%' },
-  { no:'04', name:'灰燼生花', en:'ASH BLOOM', desc:'六個章節，看見灰燼裡長出的新生。', url:'ashflower/', cover:'covers/ashflower-card.jpg', pos:'50%' },
+  { no:'01', pos:1, name:'GOOD拜 未知國度', en:'GOODBAI', url:'goodbai/', verb:'蓋', say:'蓋一座自己的墓，看它一百年後', area:'墓葬 × 推測設計',
+    tint:'#ece7ff', ink:'#17194a', color:'#6f63d9', mini:'glyph' },
+  { no:'02', pos:2, name:'毛²評估所', en:'MAOMAO', url:'https://1125445012-collab.github.io/mao/', verb:'陪', say:'按住承諾，陪牠走完一生', area:'飼養評估 × 一生模擬',
+    tint:'#fff3e4', ink:'#1E3440', color:'#e3644a', mini:'dog' },
+  { no:'03', pos:3, name:'讀菇', en:'READ THE MUSHROOMS', url:'dugu/', verb:'印', say:'按住菇傘，印出牠的身分', area:'台灣毒菇 21 種',
+    tint:'#f0e6d4', ink:'#33251b', color:'#b8432a', mini:'spore' },
+  { no:'04', pos:4, name:'灰燼生花', en:'ASH BLOOM', url:'ashflower/', verb:'燒', say:'點一炷香，等它燒完開出花', area:'香灰再生 × 信仰',
+    tint:'#f2efe9', ink:'#2b2622', color:'#a8823a', mini:'incense' },
 ];
 
-const grid = document.getElementById('grid');
-grid.innerHTML = SITES.map((s, i) => {
-  const live = !!s.url;
-  const tag = live ? 'a' : 'div';
-  const attr = live ? ` href="${s.url}" target="_blank" rel="noopener" aria-label="在新分頁開啟 ${s.name} 網站"` : '';
-  const img = s.cover ? `<img src="${s.cover}" alt="${s.name} 封面" loading="lazy" style="object-position:${s.pos || '50%'} 50%">` : 'COMING SOON';
-  return `<${tag} class="card${live ? '' : ' soon'}" style="--i:${i}"${attr}>
-    <div class="top"><span class="no">${s.no}</span><span class="en">${s.en}</span></div>
-    <div class="cover">${img}${live ? '<span class="enter">ENTER SITE<i>→</i></span>' : ''}</div>
-    <div class="txt"><h2>${s.name}</h2><p>${s.desc}</p><div class="rule"></div></div></${tag}>`;
-}).join('');
-document.getElementById('n-live').textContent = String(SITES.filter(s => s.url).length).padStart(2, '0');
+/* ---------- 讀取各組網站存在這台電腦的紀錄（同網域才讀得到） ---------- */
+const SPORE = { muscaria:'white', pantherina:'white', phalloides:'white', verna:'white', virosa:'white', russula:'white', omphalotus:'white', leucocoprinus:'white',
+  chloro:'green', entoloma:'pink', nitidum:'pink', gymnopilus:'rust', conocybe:'rust', inocybe:'brown', psilocybe:'purple', panaeolus:'black', pulvero:'olive' };
+const SPC = { white:'#f8f3e7', green:'#7f9868', pink:'#d49686', rust:'#ad5f2c', brown:'#8a6b4b', purple:'#3e2b3f', black:'#1f1b19', olive:'#7b6c3b' };
+const MUSH = { muscaria:'毒蠅鵝膏菌', pantherina:'豹斑鵝膏', phalloides:'毒鵝膏', verna:'白毒鵝膏', virosa:'鱗柄白鵝膏', russula:'毒紅菇', omphalotus:'月夜茸',
+  leucocoprinus:'純黃白鬼傘', chloro:'綠褶菇', entoloma:'毒粉褶菌', nitidum:'光澤粉褶菌', gymnopilus:'橘黃裸傘', conocybe:'乳白錐蓋傘', inocybe:'汙白絲蓋傘',
+  psilocybe:'古巴裸蓋傘', panaeolus:'蝶形斑褶菇', pulvero:'黃粉末牛肝菌' };
+const GODS = { mazu:['媽祖','#5fb3c2'], caishen:['財神','#d7b43e'], yuelao:['月老','#e6a9b5'], wenchang:['文昌帝君','#3aa08f'] };
+const TOMB = { zhuqian:'竹塹金形墓', miaoli:'苗栗墓型', taipei:'臺北山麓墓', liudui:'六堆墓型', tainan:'臺南墓型' };
+const FUT = { flood:'會淹水', reclaim:'要被收回', nobody:'沒人來掃墓' };
+const J = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? '剛剛' : m < 60 ? `${m} 分鐘前` : m < 1440 ? `${Math.round(m / 60)} 小時前` : `${Math.round(m / 1440)} 天前`; };
+
+function takeaway(s) {
+  const visit = (J('cc-visit') || {})[s.no];
+  let out = null;
+  if (s.mini === 'spore') {
+    const sp = J('dugu-spore') || {}, ids = Object.keys(sp).filter(id => sp[id] > 0 && SPORE[id]);
+    if (ids.length) out = { k:'你印下的孢子印', b:`${ids.length} 張孢子印`, e: ids.slice(0, 3).map(id => MUSH[id]).join('、') + (ids.length > 3 ? '…' : ''), dots: ids.map(id => SPC[SPORE[id]]) };
+  } else if (s.mini === 'incense') {
+    const ic = J('ash.incense'), w = J('ashbloom-wishes-v1') || [];
+    if (ic && (ic.g > 0 || ic.n > 0 || ic.p > .02)) {
+      const g = GODS[ic.god] || GODS.mazu;
+      out = { k:'你留下的香灰', b:`${(ic.g || 0) < 10 ? (ic.g || 0).toFixed(2) : ic.g.toFixed(1)} g 香灰`, e: `${ic.n ? `燒完 ${ic.n} 炷・` : '香還在燒・'}${g[0]}` + (w.length ? `・祈願 ${w.length} 則` : ''), dots:[g[1]] };
+    } else if (w.length) out = { k:'你留下的祈願', b:`祈願 ${w.length} 則`, e: (GODS[w[0].d] || GODS.mazu)[0] + '・' + (w[0].t || '') };
+  } else if (s.mini === 'glyph') {
+    const t = J('gb-mytomb'), pass = J('goodbai-pass'), st = pass && pass.stamps ? Object.keys(pass.stamps).length : 0;
+    if (t && TOMB[t.t]) out = { k:'你蓋的墓', b: TOMB[t.t], e: `一百年後${FUT[t.f] || ''}` + (st ? `・護照 ${st} 枚章` : '') };
+    else if (st) out = { k:'你的國度護照', b:`蓋了 ${st} 枚章`, e:'未知國度・入境紀錄' };
+  }
+  if (!out && visit) out = { k:'你來過', b:`上次走進來 ${ago(visit)}`, e: s.mini === 'dog' ? '毛²的紀錄留在他們的網站裡' : '還沒帶走東西，再進去看看' , soft:true };
+  return out;
+}
+
+/* ---------- 畫出展位 ---------- */
+const floor = document.getElementById('floor'), legend = document.getElementById('legend');
+const KIOSK = /[?&]kiosk\b/.test(location.search) || sessionStorage.getItem('cc-kiosk') === '1';
+if (KIOSK) { sessionStorage.setItem('cc-kiosk', '1'); document.body.classList.add('kiosk'); }
+const host = u => /^https?:/.test(u) ? u.replace(/^https?:\/\//, '').replace(/\/$/, '') : 'cute-capstone.github.io/' + u.replace(/\/$/, '');
+
+SITES.forEach((s, i) => {
+  const a = document.createElement('a');
+  a.className = 'booth'; a.dataset.pos = s.pos; a.dataset.no = s.no; a.href = s.url;
+  if (!KIOSK) { a.target = '_blank'; a.rel = 'noopener'; }
+  a.setAttribute('aria-label', `展位 ${s.no}：${s.name}。${s.say}。${KIOSK ? '' : '在新分頁開啟'}`);
+  a.style.cssText = `--i:${i};--bt:${s.tint};--bi:${s.ink};--bc:${s.color}`;
+  const left = s.pos % 2 === 1;   // 左邊的展位，門開在右牆
+  const top = s.pos <= 2;
+  // 門扇：鉸鏈在開口靠角落那端，門往展位內側開
+  const hx = left ? '100%' : '0%', hy = top ? '100%' : '0%';
+  const leaf = left ? (top ? 'M100 100 L0 100' : 'M100 0 L0 0') : (top ? 'M0 100 L100 100' : 'M0 0 L100 0');
+  const arc = left ? (top ? 'M0 100 A100 100 0 0 1 100 0' : 'M0 0 A100 100 0 0 0 100 100') : (top ? 'M100 100 A100 100 0 0 0 0 0' : 'M100 0 A100 100 0 0 1 0 100');
+  const gapX = left ? 'x="98" width="4"' : 'x="-2" width="4"';
+  const swing = (left === top) ? '90deg' : '-90deg';
+  a.innerHTML = `<canvas aria-hidden="true"></canvas><span class="flash"></span>
+    <span class="door" aria-hidden="true" style="transform:translateY(${0}%);--hx:${hx};--hy:${hy};--swing:${swing}"><svg viewBox="0 0 100 100" preserveAspectRatio="none">
+      <rect class="gap" ${gapX} y="0" height="100"/>
+      <path d="${arc}" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" opacity=".55"/>
+      <path class="leaf" d="${leaf}" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></span>
+    <span class="b-meta" aria-hidden="true">Booth ${s.no} · ${s.area}<span class="b-url no-kiosk">${host(s.url)}</span></span>
+    <span class="b-verb" aria-hidden="true"><i>${s.verb}</i><span>${s.say}</span></span>
+    <span class="b-tag"><span class="b-no" aria-hidden="true"><span>${s.no}</span><small>A-01</small></span><span class="b-txt"><span class="b-en">${s.en}</span><span class="b-name">${s.name}</span></span></span>
+    <span class="b-left" hidden></span>
+    <span class="b-go" aria-hidden="true">${KIOSK ? '走進展位' : 'ENTER'}<i>→</i></span>`;
+  floor.appendChild(a);
+  s.el = a; s.cv = a.querySelector('canvas'); s.left = a.querySelector('.b-left');
+
+  const li = document.createElement('li');
+  li.innerHTML = `<a href="${s.url}" ${KIOSK ? '' : 'target="_blank" rel="noopener"'} style="--bc:${s.color}" data-no="${s.no}"><span class="ln">${s.no}</span><span class="lv">${s.verb}</span><span class="lt"><b>${s.name}</b>${s.say}</span></a>`;
+  legend.appendChild(li); s.li = li.firstChild;
+});
+// 入口
+const entry = document.createElement('div'); entry.className = 'entry'; floor.appendChild(entry);
+const entryT = document.createElement('div'); entryT.className = 'entry-t';
+entryT.innerHTML = `<svg viewBox="0 0 12 14" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M6 13V2M2 6l4-4 4 4"/></svg>ENTRANCE<small>入口</small>`;
+floor.appendChild(entryT);
 document.getElementById('n-all').textContent = String(SITES.length).padStart(2, '0');
+
+/* ---------- 帶走的東西 ---------- */
+let lastSig = {};
+function renderLeft(first) {
+  SITES.forEach(s => {
+    const t = takeaway(s); s.take = t;
+    const sig = JSON.stringify(t);
+    if (sig === lastSig[s.no]) return; lastSig[s.no] = sig;
+    if (!t) { s.left.hidden = true; return; }
+    s.left.hidden = false;
+    s.left.innerHTML = `<small>${t.soft ? 'VISITED' : 'TAKEN'} · ${t.k}</small><b>${t.b}</b>${t.e ? `<em>${t.e}</em>` : ''}${t.dots ? `<span class="dots">${t.dots.slice(0, 12).map(c => `<i style="--c:${c}"></i>`).join('')}</span>` : ''}`;
+    if (!first) { s.left.classList.remove('new'); void s.left.offsetWidth; s.left.classList.add('new'); }
+  });
+}
+renderLeft(true);
+addEventListener('storage', () => renderLeft());
+addEventListener('focus', () => renderLeft());
+document.addEventListener('visibilitychange', () => { if (!document.hidden) renderLeft(); });
+
+/* ---------- 走道：滑過展位時，從入口走到門口 ---------- */
+const walk = document.getElementById('walk'), walkP = document.getElementById('walkP'), walkC = document.getElementById('walkC');
+function layoutFloor() {
+  const fr = floor.getBoundingClientRect(), aisle = floor.querySelector('.aisle').getBoundingClientRect();
+  const w = getComputedStyle(floor).borderLeftWidth;
+  entry.style.left = (aisle.left - fr.left - parseFloat(w)) + 'px'; entry.style.width = aisle.width + 'px';
+  entryT.style.left = (aisle.left - fr.left - parseFloat(w) + aisle.width / 2) + 'px';
+  if (aisle.height > aisle.width * 3 && aisle.width < 60) { entry.style.display = entryT.style.display = (innerWidth <= 700 ? 'none' : ''); }
+}
+function showWalk(s) {
+  if (!s) { walkP.classList.remove('on'); walkC.classList.remove('on'); return; }
+  const fr = floor.getBoundingClientRect(), b = parseFloat(getComputedStyle(floor).borderLeftWidth);
+  const aisle = floor.querySelector('.aisle').getBoundingClientRect(), door = s.el.querySelector('.door').getBoundingClientRect();
+  const ox = fr.left + b, oy = fr.top + b;
+  const ax = aisle.left + aisle.width / 2 - ox, ay = fr.bottom - oy + 6;
+  const dy = door.top + door.height / 2 - oy, dx = (door.left + door.width / 2) - ox;
+  const narrow = innerWidth <= 700;
+  const d = narrow ? `M${ax} ${-20} L${ax} ${dy} L${dx + door.width * .7} ${dy}` : `M${ax} ${ay} L${ax} ${dy} L${dx + (dx > ax ? door.width * .7 : -door.width * .7)} ${dy}`;
+  walkP.setAttribute('d', d); walk.style.setProperty('--bc', s.color);
+  walkC.setAttribute('cx', narrow ? ax : ax); walkC.setAttribute('cy', narrow ? -20 : ay);
+  walkP.classList.add('on'); walkC.classList.add('on');
+}
+new ResizeObserver(() => { layoutFloor(); SITES.forEach(sizeCv); }).observe(floor);
+layoutFloor();
+
+let hot = null;
+function setHot(s) {
+  if (hot === s) return; hot = s;
+  SITES.forEach(x => { x.el.classList.toggle('on', x === s); x.li.classList.toggle('on', x === s); });
+  showWalk(s);
+}
+SITES.forEach(s => {
+  [s.el, s.li].forEach(el => {
+    el.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') setHot(s); });
+    el.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch' && hot === s) setHot(null); });
+    el.addEventListener('focus', () => setHot(s));
+    el.addEventListener('blur', () => { if (hot === s) setHot(null); });
+    el.addEventListener('click', e => enter(s, e));
+  });
+});
+
+function markVisit(s) { const v = J('cc-visit') || {}; v[s.no] = Date.now(); try { localStorage.setItem('cc-visit', JSON.stringify(v)); } catch (e) {} }
+function enter(s, e) {
+  markVisit(s);
+  s.el.classList.remove('enter'); void s.el.offsetWidth; s.el.classList.add('enter');
+  setTimeout(() => s.el.classList.remove('enter'), 1200);
+  if (KIOSK) { e.preventDefault(); openRoom(s, e); }
+  // 一般模式：照原本在新分頁開啟（瀏覽器預設行為），回來時讀紀錄
+  setTimeout(() => renderLeft(), 400);
+}
+
+/* ============================================================
+   小縮影：每個展位一張 canvas
+   ============================================================ */
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const DPR = Math.min(2, devicePixelRatio || 1);
+function sizeCv(s) {
+  const r = s.el.getBoundingClientRect(); if (!r.width) return;
+  s.w = r.width; s.h = r.height;
+  s.cv.width = Math.round(r.width * DPR); s.cv.height = Math.round(r.height * DPR);
+  s.ctx = s.cv.getContext('2d'); s.ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  s.state = null;   // 重新初始化
+}
+const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; };
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+/* 01 GOOD拜：碑上的字，一個一個被時間改寫 */
+const GLYPH_LINES = ['留給百年後的', '一句話', '被時間改寫', '葬於未知國度'];
+const GLYPH_POOL = '留給百年後的一句話被時間改寫葬於未知國度土蟲癭星井灰骨花回聲遺物境';
+function drawGlyph(s, c, w, h, t, dt, k) {
+  const S = s.state || (s.state = (() => {
+    const lines = GLYPH_LINES.slice();
+    const tomb = s.take && !s.take.soft && s.take.b && TOMB[Object.keys(TOMB).find(x => TOMB[x] === s.take.b)] ? s.take.b : null;
+    if (tomb) lines[3] = tomb;
+    const fs = Math.max(13, Math.min(w * .052, h * .088));
+    const cols = lines.map((ln, ci) => [...ln].map((ch, ri) => ({ ch, orig: ch, a: 1, glitch: 0, gone: 0, seed: Math.random() })));
+    return { fs, cols, tomb };
+  })());
+  const fs = S.fs, cx = w * .62, colGap = fs * 1.7;
+  const n = S.cols.length, x0 = cx + colGap * (n - 1) / 2;
+  const maxRows = Math.max(...S.cols.map(c => c.length));
+  const y0 = h * .5 - (maxRows * fs * 1.12) / 2 + fs * .2;
+  // 碑
+  const sw = colGap * n + fs * 1.3, sh = maxRows * fs * 1.12 + fs * 1.9, sx = cx - sw / 2, sy = y0 - fs * 1.15;
+  c.strokeStyle = rgba(s.ink, .35); c.lineWidth = 1;
+  c.beginPath(); c.moveTo(sx, sy + sh); c.lineTo(sx, sy + sw * .32); c.quadraticCurveTo(sx, sy, cx, sy); c.quadraticCurveTo(sx + sw, sy, sx + sw, sy + sw * .32); c.lineTo(sx + sw, sy + sh); c.stroke();
+  c.beginPath(); c.moveTo(sx - fs * .8, sy + sh); c.lineTo(sx + sw + fs * .8, sy + sh); c.stroke();
+  c.setLineDash([2, 4]); c.beginPath(); c.moveTo(sx - fs * 1.6, sy + sh + fs * .5); c.lineTo(sx + sw + fs * 1.6, sy + sh + fs * .5); c.stroke(); c.setLineDash([]);
+  // 字
+  c.font = `600 ${fs}px "Noto Serif TC", serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+  const rate = (0.55 + k * 2.6) * dt;
+  S.cols.forEach((col, ci) => col.forEach((g, ri) => {
+    if (Math.random() < rate * .05) { g.glitch = rnd(.25, .8); g.ch = GLYPH_POOL[Math.random() * GLYPH_POOL.length | 0]; }
+    if (Math.random() < rate * .02 && !g.gone) g.gone = rnd(1.5, 3.5);
+    if (g.glitch > 0) { g.glitch -= dt; if (g.glitch <= 0) g.ch = g.orig; }
+    if (g.gone > 0) g.gone -= dt;
+    const fade = g.gone > 0 ? Math.max(.08, 1 - Math.sin(Math.min(1, g.gone / 3) * Math.PI) * .95) : 1;
+    const flick = .82 + .18 * Math.sin(t * 6 + g.seed * 40);
+    const x = x0 - ci * colGap, y = y0 + ri * fs * 1.12;
+    const isTomb = S.tomb && ci === 3;
+    c.fillStyle = g.glitch > 0 ? rgba(s.color, .95) : rgba(isTomb ? s.color : s.ink, .88 * fade * flick);
+    c.fillText(g.ch, x, y);
+  }));
+}
+
+/* 02 毛²：一隻走路的狗；滑過去，牠一歲一歲變老 */
+function drawDog(s, c, w, h, t, dt, k) {
+  const S = s.state || (s.state = { x: w * .3, ph: 0, age: 1, prints: [] });
+  S.age = k > .5 ? Math.min(15, S.age + dt * 2.2) : Math.max(1, S.age - dt * 8);
+  const old = (S.age - 1) / 14;
+  const sz = Math.max(16, Math.min(w * .062, h * .125));
+  const speed = (w * .07) * (1 - old * .62) * (RM ? 0 : 1);
+  S.x += speed * dt; S.ph += dt * (6.5 - old * 3.2) * (RM ? 0 : 1);
+  const span = w * 1.0, start = w * .08;
+  if (S.x > start + span * .92) S.x = start - sz * 3;
+  const gy = h * .64;
+  // 地面與時間軸
+  c.strokeStyle = rgba(s.ink, .28); c.lineWidth = 1; c.setLineDash([2, 5]);
+  c.beginPath(); c.moveTo(w * .06, gy + sz * 1.15); c.lineTo(w * .94, gy + sz * 1.15); c.stroke(); c.setLineDash([]);
+  // 腳印
+  if (Math.sin(S.ph) > .98 && (!S.prints.length || Math.abs(S.prints[S.prints.length - 1].x - S.x) > sz * .6)) S.prints.push({ x: S.x + sz * .2, a: 1, o: S.prints.length % 2 });
+  S.prints.forEach(p => { p.a -= dt * .22; });
+  S.prints = S.prints.filter(p => p.a > 0);
+  S.prints.forEach(p => { c.fillStyle = rgba(s.color, p.a * .55); paw(c, p.x, gy + sz * 1.15 + (p.o ? 6 : 12), sz * .13); });
+  // 狗
+  const bob = Math.abs(Math.sin(S.ph)) * sz * .06 * (1 - old * .6);
+  c.save(); c.translate(S.x, gy - bob);
+  c.lineWidth = Math.max(1.4, sz * .075); c.lineCap = 'round'; c.lineJoin = 'round';
+  c.strokeStyle = s.ink; c.fillStyle = s.tint;
+  const swing = .5 * (1 - old * .5);
+  const legs = [[-.62, 0], [-.4, Math.PI], [.48, Math.PI], [.7, 0]];
+  legs.forEach(([lx, off], i) => { const a = Math.sin(S.ph + off) * swing; c.beginPath(); c.moveTo(lx * sz, .2 * sz); c.lineTo(lx * sz + Math.sin(a) * sz * .78, .2 * sz + Math.cos(a) * sz * .78); c.stroke(); });
+  // 尾巴
+  const wag = Math.sin(t * (9 - old * 6)) * .35;
+  c.beginPath(); c.moveTo(-.95 * sz, -.15 * sz); c.quadraticCurveTo(-1.35 * sz, (-.4 + wag * .3) * sz, (-1.3 + wag * .4) * sz, -.85 * sz); c.stroke();
+  // 身體
+  c.beginPath(); c.ellipse(0, -.05 * sz, sz * 1.02, sz * .42, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+  // 斑點
+  c.fillStyle = rgba(s.color, .85); c.beginPath(); c.ellipse(-.25 * sz, -.22 * sz, sz * .32, sz * .2, -.2, 0, Math.PI * 2); c.fill();
+  // 頭
+  const hy = -.62 * sz - old * .1 * sz;
+  c.fillStyle = s.tint;
+  c.beginPath(); c.moveTo(.72 * sz, -.25 * sz); c.lineTo(.92 * sz, hy + .2 * sz); c.stroke();
+  c.beginPath(); c.arc(1.05 * sz, hy, sz * .36, 0, Math.PI * 2); c.fill(); c.stroke();
+  // 嘴部（老了變白）
+  c.fillStyle = old > .05 ? `rgba(255,255,255,${.25 + old * .75})` : s.tint;
+  c.beginPath(); c.ellipse(1.42 * sz, hy + .1 * sz, sz * .22, sz * .16, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+  c.fillStyle = s.ink; c.beginPath(); c.arc(1.6 * sz, hy + .04 * sz, sz * .06, 0, Math.PI * 2); c.fill();
+  // 耳朵
+  c.fillStyle = rgba(s.color, .9);
+  c.beginPath(); c.moveTo(.88 * sz, hy - .25 * sz); c.quadraticCurveTo(.62 * sz, hy + .05 * sz, .78 * sz, hy + .32 * sz); c.quadraticCurveTo(.98 * sz, hy + .05 * sz, .88 * sz, hy - .25 * sz); c.fill(); c.stroke();
+  // 眼睛
+  c.fillStyle = s.ink; c.beginPath(); c.arc(1.14 * sz, hy - .06 * sz, sz * .045 + (old > .7 ? 0 : sz * .01), 0, Math.PI * 2); c.fill();
+  c.restore();
+  // 年齡
+  if (k > .02 || S.age > 1.05) {
+    c.globalAlpha = Math.min(1, k * 1.4 + .2 * (S.age > 1.05));
+    c.fillStyle = s.ink; c.font = `500 italic ${Math.max(18, sz * 1.1)}px "Cormorant Garamond", serif`; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+    const tx = Math.min(S.x + sz * .2, w * .82);
+    c.fillText(Math.floor(S.age), tx, gy - sz * 1.45);
+    c.font = `500 ${Math.max(9, sz * .38)}px "Noto Sans TC", sans-serif`;
+    c.fillText('歲', tx + c.measureText(String(Math.floor(S.age))).width + sz * .9, gy - sz * 1.45);
+    c.globalAlpha = 1;
+  }
+}
+function paw(c, x, y, r) { c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); [-1.1, -.4, .4, 1.1].forEach(a => { c.beginPath(); c.arc(x + Math.sin(a) * r * 1.5, y - Math.cos(a) * r * 1.4, r * .42, 0, 7); c.fill(); }); }
+
+/* 03 讀菇：菇傘懸在紙上，孢子一粒粒落下，印出一圈孢子印 */
+function drawSpore(s, c, w, h, t, dt, k) {
+  const S = s.state || (s.state = (() => {
+    const pr = document.createElement('canvas'); pr.width = s.cv.width; pr.height = s.cv.height;
+    const pc = pr.getContext('2d'); pc.setTransform(DPR, 0, 0, DPR, 0, 0);
+    return { ps: [], pr, pc, life: 0, ci: 0 };
+  })());
+  const cx = w * .64, R = Math.max(30, Math.min(w * .17, h * .29));
+  const capY = h * .32, paperY = h * .76;
+  // 使用者印過的顏色，輪流落下；沒有就用鏽褐色
+  const mine = s.take && s.take.dots && !s.take.soft ? s.take.dots : null;
+  const col = mine ? mine[S.ci % mine.length] : '#ad5f2c';
+  const light = /^#f/i.test(col);
+  // 紙：白孢子要用黑紙才看得見
+  const pw = R * 2.9, ph = R * .62;
+  c.fillStyle = light ? '#2a221c' : '#fbf8f1'; c.strokeStyle = rgba(s.ink, .3); c.lineWidth = 1;
+  c.beginPath(); c.moveTo(cx - pw / 2 + ph * .5, paperY - ph / 2); c.lineTo(cx + pw / 2 + ph * .5, paperY - ph / 2); c.lineTo(cx + pw / 2 - ph * .5, paperY + ph / 2); c.lineTo(cx - pw / 2 - ph * .5, paperY + ph / 2); c.closePath(); c.fill(); c.stroke();
+  // 累積的孢子印
+  S.life += dt;
+  const cycle = 16;
+  if (S.life > cycle) { S.life = 0; S.pc.clearRect(0, 0, w, h); S.ci++; }
+  const fadeOut = S.life > cycle - 2 ? (cycle - S.life) / 2 : 1;
+  c.globalAlpha = fadeOut; c.drawImage(S.pr, 0, 0, w, h); c.globalAlpha = 1;
+  // 新孢子
+  const rate = RM ? 0 : (26 + k * 110);
+  let n = rate * dt; while (n > 0) { if (Math.random() < n) { const a = rnd(-1, 1); S.ps.push({ x: cx + a * R * .88, y: capY + R * .12, vx: rnd(-6, 6), vy: rnd(14, 26), a, ph: Math.random() * 6 }); } n--; }
+  S.ps.forEach(p => { p.vy += 18 * dt; p.y += p.vy * dt; p.x += (p.vx + Math.sin(t * 2 + p.ph) * 6) * dt; });
+  S.ps = S.ps.filter(p => {
+    if (p.y < paperY) return true;
+    // 落在紙上：沿著菌褶的放射狀印下
+    const ring = Math.abs(p.a), ang = p.a * Math.PI;
+    const px = cx + Math.cos(ang * .5 + Math.PI / 2 * Math.sign(p.a)) * 0 + p.a * R * 1.05;
+    const py = paperY + Math.sin(p.ph) * ph * .32 * (1 - ring * .5);
+    S.pc.fillStyle = rgba(col.length === 7 ? col : '#ad5f2c', .35); S.pc.beginPath(); S.pc.arc(px, py, rnd(.6, 1.5), 0, 7); S.pc.fill();
+    return false;
+  });
+  c.fillStyle = rgba(light ? '#c9bfa9' : col, .8);
+  S.ps.forEach(p => { c.beginPath(); c.arc(p.x, p.y, 1.1, 0, 7); c.fill(); });
+  // 菇傘（側面）＋菌褶
+  const hover = Math.sin(t * 1.2) * 2;
+  c.save(); c.translate(0, hover);
+  c.fillStyle = s.color; c.strokeStyle = s.ink; c.lineWidth = 1.4;
+  c.beginPath(); c.moveTo(cx - R, capY + R * .12); c.bezierCurveTo(cx - R * 1.02, capY - R * .7, cx + R * 1.02, capY - R * .7, cx + R, capY + R * .12); c.closePath(); c.fill(); c.stroke();
+  c.fillStyle = 'rgba(255,248,236,.92)';
+  [[-.55, -.28, .12], [-.12, -.42, .1], [.34, -.3, .13], [.68, -.08, .08], [-.82, -.02, .07], [.1, -.12, .07]].forEach(([dx, dy, r]) => { c.beginPath(); c.ellipse(cx + dx * R, capY + dy * R, r * R, r * R * .7, 0, 0, 7); c.fill(); });
+  c.strokeStyle = rgba(s.ink, .55); c.lineWidth = .8;
+  c.beginPath(); c.ellipse(cx, capY + R * .12, R, R * .1, 0, 0, Math.PI); c.stroke();
+  for (let i = -8; i <= 8; i++) { const gx = cx + i / 8.6 * R; c.beginPath(); c.moveTo(gx, capY + R * .13); c.lineTo(cx + i / 8.6 * R * .82, capY + R * .2 + (1 - Math.abs(i / 8)) * R * .06); c.stroke(); }
+  c.restore();
+  // 按住的提示：一圈計時
+  if (k > .02) {
+    c.strokeStyle = rgba(s.color, k); c.lineWidth = 2;
+    c.beginPath(); c.arc(cx, capY - R * .2, R * 1.25, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ((t * .25) % 1)); c.stroke();
+  }
+}
+
+/* 04 灰燼生花：一炷香在燒，煙往上飄，燒完香爐裡開一朵花 */
+function drawIncense(s, c, w, h, t, dt, k) {
+  const S = s.state || (s.state = { life: 0, smoke: [[], []], ash: [], bloom: 0, seed: Math.random() * 9 });
+  const god = s.take && s.take.dots && !s.take.soft ? s.take.dots[0] : s.color;
+  const cx = w * .64, base = h * .7, L0 = Math.min(h * .5, w * .34);
+  const burn = 22;  // 一炷香在展位裡約 22 秒燒完
+  S.life += dt * (1 + k * 1.8) * (RM ? 0 : 1);
+  const p = Math.min(1, S.life / burn);
+  const L = L0 * (1 - p * .92), tipY = base - L;
+  // 香爐
+  const bw = Math.max(46, w * .16);
+  c.fillStyle = rgba(s.ink, .06); c.beginPath(); c.ellipse(cx, base + bw * .5, bw * .9, bw * .1, 0, 0, 7); c.fill();
+  c.strokeStyle = s.ink; c.lineWidth = 1.4; c.fillStyle = s.tint;
+  c.beginPath(); c.moveTo(cx - bw * .62, base); c.bezierCurveTo(cx - bw * .6, base + bw * .5, cx + bw * .6, base + bw * .5, cx + bw * .62, base); c.closePath(); c.fill(); c.stroke();
+  c.beginPath(); c.moveTo(cx - bw * .3, base + bw * .36); c.lineTo(cx - bw * .36, base + bw * .5); c.moveTo(cx + bw * .3, base + bw * .36); c.lineTo(cx + bw * .36, base + bw * .5); c.stroke();
+  c.beginPath(); c.ellipse(cx, base, bw * .62, bw * .1, 0, 0, 7); c.fillStyle = '#d9d2c4'; c.fill(); c.stroke();
+  // 灰堆
+  const heap = Math.min(1, S.ash.length / 40 + p * .4);
+  c.fillStyle = '#b9b1a3'; c.beginPath(); c.ellipse(cx, base - 1, bw * .22 * (.4 + heap), bw * .04 * (.5 + heap), 0, Math.PI, 0); c.fill();
+  // 香
+  if (p < 1) {
+    c.strokeStyle = '#7a3b2a'; c.lineWidth = Math.max(2, w * .006);
+    c.beginPath(); c.moveTo(cx, base); c.lineTo(cx, tipY); c.stroke();
+    c.strokeStyle = '#a99f8e'; c.lineWidth = Math.max(2.2, w * .0065);
+    c.beginPath(); c.moveTo(cx, tipY); c.lineTo(cx, tipY - Math.min(10, L * .08)); c.stroke();
+    const glow = .65 + .35 * Math.sin(t * 8) + k * .4;
+    const g = c.createRadialGradient(cx, tipY - 6, 0, cx, tipY - 6, 9 + k * 6);
+    g.addColorStop(0, `rgba(255,140,60,${Math.min(1, glow)})`); g.addColorStop(1, 'rgba(255,120,40,0)');
+    c.fillStyle = g; c.beginPath(); c.arc(cx, tipY - 6, 9 + k * 6, 0, 7); c.fill();
+    // 煙：兩縷，沿著上升的點連成線
+    S.smoke.forEach((tr, si) => {
+      if (!RM) tr.push({ x: cx, y: tipY - 8, age: 0, ph: S.seed + si * 2.1 });
+      tr.forEach(q => { q.age += dt; q.y -= (22 + k * 18) * dt; q.x += (Math.sin(q.age * 1.6 + q.ph + t * .4) * (8 + q.age * 6) + (k * 10)) * dt; });
+      while (tr.length && tr[0].age > 5) tr.shift();
+      c.lineWidth = 1.1 + k * .8;
+      for (let i = 1; i < tr.length; i++) { const a = tr[i], b = tr[i - 1]; c.strokeStyle = rgba(si ? god : s.ink, Math.max(0, .34 - a.age * .07)); c.beginPath(); c.moveTo(b.x, b.y); c.lineTo(a.x, a.y); c.stroke(); }
+    });
+    if (Math.random() < dt * .7) S.ash.push({ x: cx + rnd(-1, 1), y: tipY - 8, vy: 0 });
+  }
+  S.ash.forEach(a => { if (a.y < base - 2) { a.vy += 140 * dt; a.y += a.vy * dt; } });
+  c.fillStyle = '#8f877a'; S.ash.forEach(a => { if (a.y < base - 2) c.fillRect(a.x - 1, a.y, 2, 4); });
+  // 燒完：開花
+  if (p >= 1) {
+    S.bloom = Math.min(1, S.bloom + dt * .6);
+    const r = bw * .28 * S.bloom, fx = cx, fy = base - bw * .1 - r * .4;
+    c.strokeStyle = s.ink; c.lineWidth = 1.2; c.beginPath(); c.moveTo(fx, base - 2); c.lineTo(fx, fy); c.stroke();
+    for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + t * .2; c.fillStyle = rgba(god, .85); c.beginPath(); c.ellipse(fx + Math.cos(a) * r * .55, fy + Math.sin(a) * r * .55, r * .45, r * .22, a, 0, 7); c.fill(); }
+    c.fillStyle = '#f3d27a'; c.beginPath(); c.arc(fx, fy, r * .22, 0, 7); c.fill();
+    S.smoke.forEach(tr => { tr.forEach(q => { q.age += dt; q.y -= 22 * dt; }); while (tr.length && tr[0].age > 5) tr.shift(); });
+    if (S.life > burn + 6) { S.life = 0; S.bloom = 0; S.ash = []; S.smoke = [[], []]; }
+  }
+  // 進度：一炷香的時間
+  c.fillStyle = rgba(s.ink, .5); c.font = `500 ${Math.max(9, w * .018)}px "IBM Plex Mono", monospace`; c.textAlign = 'center';
+  if (k > .02) { c.globalAlpha = k; c.fillText(p < 1 ? `${Math.round(p * 100)}%` : 'BLOOM', cx, base + bw * .72); c.globalAlpha = 1; }
+}
+
+const DRAW = { glyph: drawGlyph, dog: drawDog, spore: drawSpore, incense: drawIncense };
+SITES.forEach(s => { s.ink = s.ink; s.k = 0; s.vis = true; sizeCv(s); });
+const io = new IntersectionObserver(es => es.forEach(e => { const s = SITES.find(x => x.el === e.target); if (s) s.vis = e.isIntersecting; }), { threshold: 0 });
+SITES.forEach(s => io.observe(s.el));
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  const t = now / 1000;
+  SITES.forEach(s => {
+    if (!s.vis || !s.ctx) return;
+    s.k += ((hot === s ? 1 : 0) - s.k) * Math.min(1, dt * 4);
+    const c = s.ctx; c.clearRect(0, 0, s.w, s.h);
+    DRAW[s.mini](s, c, s.w, s.h, t, RM ? 0.016 : dt, s.k);
+  });
+  if (!RM) requestAnimationFrame(frame);
+}
+let attractOn = false;
+if (RM) { // 減少動態：畫幾個靜態格就停
+  const settle = () => { for (let i = 0; i < 240; i++) SITES.forEach(s => { if (!s.ctx) return; s.ctx.clearRect(0, 0, s.w, s.h); DRAW[s.mini](s, s.ctx, s.w, s.h, i / 60, 1 / 60, 0); }); };
+  settle(); new ResizeObserver(settle).observe(floor);
+} else requestAnimationFrame(frame);
+document.addEventListener('visibilitychange', () => { last = performance.now(); });
+if (document.fonts) document.fonts.ready.then(() => SITES.forEach(s => { if (s.mini === 'glyph') s.state = null; }));
+
+/* ============================================================
+   展場模式 ?kiosk：觸控螢幕用
+   - 開場畫面、展位在同一個視窗裡打開（不跳新分頁、不顯示網址）
+   - 90 秒沒人操作：先問「還在嗎」，15 秒後回到開場並清除個人紀錄
+   - 離開展場模式：網址加 ?kiosk=off
+   ============================================================ */
+const room = document.getElementById('room'), frameEl = document.getElementById('frame'), attract = document.getElementById('attract'), idle = document.getElementById('idle');
+if (/[?&]kiosk=off\b/.test(location.search)) { sessionStorage.removeItem('cc-kiosk'); location.replace(location.pathname); }
+const IDLE_MS = 75000, WARN_S = 15;   // 75 秒＋15 秒倒數＝90 秒
+let lastAct = Date.now(), warnLeft = 0, warnT = null;
+function act() {
+  lastAct = Date.now();
+  if (warnLeft) { warnLeft = 0; idle.classList.remove('on'); clearInterval(warnT); }
+}
+function openRoom(s, e) {
+  const r = s.el.getBoundingClientRect();
+  room.style.setProperty('--rx', (r.left + r.width / 2) + 'px'); room.style.setProperty('--ry', (r.top + r.height / 2) + 'px');
+  room.style.setProperty('--rc', s.color);
+  document.getElementById('rNo').textContent = s.no; document.getElementById('rName').textContent = s.name; document.getElementById('rEn').textContent = s.en;
+  frameEl.src = s.url;
+  room.setAttribute('aria-hidden', 'false');
+  setTimeout(() => room.classList.add('on'), RM ? 0 : 280);
+}
+function closeRoom() {
+  room.classList.remove('on'); room.setAttribute('aria-hidden', 'true');
+  setTimeout(() => { frameEl.src = 'about:blank'; renderLeft(); }, RM ? 0 : 800);
+}
+document.getElementById('back').addEventListener('click', closeRoom);
+// 同網域的展位（讀菇、GOOD拜、灰燼生花）裡的操作也算有人在用
+frameEl.addEventListener('load', () => {
+  try { const d = frameEl.contentDocument; if (!d) return; ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach(ev => d.addEventListener(ev, act, { passive: true, capture: true })); } catch (e) { /* 毛²是外部網站，讀不到，靠倒數提示 */ }
+  renderLeft();
+});
+function resetKiosk() {
+  // 清掉這台電腦上，觀眾剛剛留下的紀錄（同網域的三組＋入口自己的）
+  const pre = ['dugu', 'gb-', 'goodbai', 'ash', 'cc-visit'];
+  Object.keys(localStorage).forEach(k => { if (pre.some(p => k.startsWith(p))) localStorage.removeItem(k); });
+  Object.keys(sessionStorage).forEach(k => { if (k !== 'cc-kiosk') sessionStorage.removeItem(k); });
+  room.classList.remove('on'); frameEl.src = 'about:blank';
+  idle.classList.remove('on'); warnLeft = 0; clearInterval(warnT);
+  lastSig = {}; SITES.forEach(s => s.state = null); renderLeft(true); setHot(null);
+  showAttract();
+}
+let demoI = 0, demoT = null;
+function showAttract() {
+  attractOn = true; attract.classList.remove('off');
+  clearInterval(demoT); demoT = setInterval(() => { if (attractOn) setHot(SITES[demoI++ % SITES.length]); }, 4200);   // 開場時輪流預告四個展位
+}
+function hideAttract() {
+  attractOn = false; attract.classList.add('off'); clearInterval(demoT); setHot(null); act();
+  const el = document.documentElement;
+  if (!document.fullscreenElement && el.requestFullscreen) el.requestFullscreen().catch(() => {});
+}
+if (KIOSK) {
+  ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'].forEach(ev => addEventListener(ev, act, { passive: true, capture: true }));
+  addEventListener('blur', () => { if (document.activeElement === frameEl) act(); });   // 點進外部網站時
+  addEventListener('contextmenu', e => e.preventDefault());
+  attract.addEventListener('click', hideAttract);
+  attract.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') hideAttract(); });
+  idle.addEventListener('pointerdown', act);
+  showAttract();
+  setInterval(() => {
+    if (attractOn || warnLeft) return;
+    if (Date.now() - lastAct > IDLE_MS) {
+      warnLeft = WARN_S; idle.classList.add('on');
+      const ring = document.getElementById('idleRing'), num = document.getElementById('idleN');
+      const tick = () => { num.textContent = warnLeft; ring.style.strokeDashoffset = 276.5 * (1 - warnLeft / WARN_S); };
+      tick();
+      warnT = setInterval(() => { warnLeft--; if (warnLeft <= 0) { clearInterval(warnT); resetKiosk(); } else tick(); }, 1000);
+    }
+  }, 1000);
+}
 </script>
 </body>
 </html>

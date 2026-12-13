@@ -1,0 +1,18 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>實體作品 QR 碼｜第 21 屆專題網站</title>
+<style>body{font:14px/1.6 'Noto Sans TC',system-ui,sans-serif;color:#1d1b18;background:#fbf8f2;margin:32px}h1{font:900 26px 'Noto Serif TC',serif}h2{font:600 18px 'Noto Serif TC',serif;margin:28px 0 10px;border-top:1px solid #1d1b18;padding-top:8px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}.c{border:1px solid #d9d1c4;padding:10px;text-align:center;break-inside:avoid}.c svg{width:120px;height:120px}.c b{display:block;font-size:13px}.c small{font:10px monospace;color:#8d857a;word-break:break-all}
+@media print{body{margin:10mm}.no{display:none}}</style></head><body>
+<h1>實體作品 QR 碼</h1><p class="no">掃碼直接開到該組的互動。按 Ctrl+P（Mac：⌘P）列印。展場觸控螢幕請開 <code>https://cute-capstone.github.io/?kiosk</code>（離開：<code>?kiosk=off</code>）。</p>
+<div id="out"></div>
+<script src="qr.js"></script><script>
+const B='https://cute-capstone.github.io/';
+const MU={phallus:'純黃竹蓀',inocybe:'汙白絲蓋傘',muscaria:'毒蠅鵝膏菌',gyromitra:'鹿花菌',panaeolus:'蝶形斑褶菇',chloro:'綠褶菇',mutinus:'竹林蛇頭菌',nitidum:'光澤粉褶菌',virosa:'鱗柄白鵝膏',verna:'白毒鵝膏',phalloides:'毒鵝膏',omphalotus:'月夜茸',cornu:'火焰茸',russula:'毒紅菇',entoloma:'毒粉褶菌',pulvero:'黃粉末牛肝菌',gymnopilus:'橘黃裸傘',leucocoprinus:'純黃白鬼傘',psilocybe:'古巴裸蓋傘'};
+const G=[
+ ['03 讀菇｜19 張壓克力小卡 → 開菇卡',Object.keys(MU).map((k,i)=>[String(i+1).padStart(2,'0')+' '+MU[k],B+'dugu/dugu-trail/#m='+k])],
+ ['04 灰燼生花｜淨化塊香盒 → 開神明',[['媽祖','mazu'],['財神','caishen'],['月老','yuelao'],['文昌帝君','wenchang']].map(([n,d])=>[n,B+'ashflower/pray.html?d='+d])],
+ ['01 GOOD拜｜四冊 → 各冊國度',[['01 地下留痕','underground'],['02 身體轉譯','translation'],['03 回歸共生','symbiosis'],['04 異域續存','beyond']].map(([n,h])=>[n,B+'goodbai/#'+h])],
+ ['02 毛²評估所｜禮盒 → 網站首頁（該組自己的網站，尚無直達參數）',[['毛²評估所','https://1125445012-collab.github.io/mao/']]],
+ ['總入口',[['展場平面圖',B]]]];
+out.innerHTML=G.map(([t,l])=>`<h2>${t}</h2><div class="g">${l.map(([n,u])=>`<div class="c">${GBQR(u)}<b>${n}</b><small>${u.replace('https://','')}</small></div>`).join('')}</div>`).join('');
+</script></body></html>
