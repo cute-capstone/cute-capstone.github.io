@@ -160,18 +160,16 @@ h1 .num{font:500 italic 1.9em/.8 var(--latin);color:var(--accent);letter-spacing
 .booth:hover .b-go,.booth:focus-visible .b-go,.booth.on .b-go{opacity:1;transform:none}
 .booth:hover .b-go i{transform:translateX(4px)}
 
-/* 觀眾帶走的東西 */
-.b-left{position:absolute;z-index:3;left:clamp(18px,2vw,30px);top:clamp(58px,24%,120px);width:max-content;max-width:min(44%,250px);background:#f3ede2;color:#1d1b18;border:0;padding:9px 11px 10px;box-shadow:0 14px 30px -12px rgba(0,0,0,.7);transform:rotate(-1.6deg);transform-origin:top center;transition:transform .5s var(--ease)}
-.b-left[hidden]{display:none}
-.b-left::before{content:"";position:absolute;top:-5px;left:50%;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:var(--bc);box-shadow:0 1px 2px rgba(0,0,0,.3)}
-.b-left small{display:block;font:500 8.5px/1.3 var(--mono);letter-spacing:.16em;opacity:.6;margin-bottom:5px;white-space:nowrap}
-.b-left b{display:block;font:600 13px/1.45 var(--serif);letter-spacing:.04em}
-.b-left em{display:block;font:400 11px/1.5 var(--sans);font-style:normal;opacity:.75;margin-top:2px}
-.b-left .dots{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
-.b-left .dots i{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
-.b-left.new{animation:pin .8s var(--ease)}
-@keyframes pin{from{transform:translateY(-14px) rotate(-6deg);opacity:0}}
-.booth:hover .b-left{transform:rotate(0) translateY(-4px)}
+/* 觀眾帶走的東西：展位名稱下一行 */
+.b-take{display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:7px;border-top:1px solid rgba(255,255,255,.22);font:400 11.5px/1.3 var(--sans);letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.b-take[hidden]{display:none}
+.b-take small{flex:none;font:500 9px/1 var(--mono);letter-spacing:.2em;color:var(--bc);border:1px solid var(--bc);padding:3px 5px 2px}
+.b-take b{font-weight:500}
+.b-take em{font-style:normal;opacity:.65;overflow:hidden;text-overflow:ellipsis}
+.b-take .dots{display:flex;gap:3px;flex:none}
+.b-take .dots i{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px rgba(255,255,255,.35)}
+.b-take.new{animation:takein .9s var(--ease)}
+@keyframes takein{from{opacity:0;transform:translateY(6px)}}
 
 /* 走進展位（點下去時） */
 .booth.enter .door .leaf{transform:rotate(var(--swing))}
@@ -254,7 +252,6 @@ body.kiosk .b-go i{color:#111}
   .booth[data-pos]:not([data-pos="4"]){border-bottom:var(--part) solid var(--ink)}
   .booth[data-pos] .door{left:calc(var(--part)*-1);right:auto;top:auto;bottom:18%}
   .b-tag{right:16px}
-  .b-left{top:52px;max-width:46%}
   .b-verb span{display:none}
   .sheet-h span+span{display:none}
   .legend{align-self:stretch}
@@ -412,11 +409,12 @@ SITES.forEach((s, i) => {
       <path class="leaf" d="${leaf}" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></span>
     <span class="b-meta" aria-hidden="true">Booth ${s.no} · ${s.area}<span class="b-url no-kiosk">${host(s.url)}</span></span>
     <span class="b-verb" aria-hidden="true"><i>${s.verb}</i><span>${s.say}</span></span>
-    <span class="b-tag"><span class="b-no" aria-hidden="true"><span>${s.no}</span><small>A-01</small></span><span class="b-txt"><span class="b-en">${s.en}</span><span class="b-name">${s.name}</span></span></span>
-    <span class="b-left" hidden></span>
+    <span class="b-tag"><span class="b-no" aria-hidden="true"><span>${s.no}</span><small>A-01</small></span><span class="b-txt"><span class="b-en">${s.en}</span><span class="b-name">${s.name}</span><span class="b-take" hidden></span></span></span>
     <span class="b-go" aria-hidden="true">${KIOSK ? '走進展位' : 'ENTER'}<i>→</i></span>`;
   floor.appendChild(a);
-  s.el = a; s.cv = a.querySelector('canvas'); s.left = a.querySelector('.b-left');
+  s.el = a; s.cv = a.querySelector('canvas'); s.left = a.querySelector('.b-take');
+  a.addEventListener('pointermove', e => { const r = a.getBoundingClientRect(); s.mx = e.clientX - r.left; s.my = e.clientY - r.top; });
+  a.addEventListener('pointerleave', () => { s.mx = s.my = null; });
 
   const li = document.createElement('li');
   li.innerHTML = `<a href="${s.url}" ${KIOSK ? '' : 'target="_blank" rel="noopener"'} style="--bc:${s.color}" data-no="${s.no}"><span class="ln">${s.no}</span><span class="lv">${s.verb}</span><span class="lt"><b>${s.name}</b>${s.say}</span></a>`;
@@ -438,7 +436,8 @@ function renderLeft(first) {
     if (sig === lastSig[s.no]) return; lastSig[s.no] = sig;
     if (!t) { s.left.hidden = true; return; }
     s.left.hidden = false;
-    s.left.innerHTML = `<small>${t.soft ? 'VISITED' : 'TAKEN'} · ${t.k}</small><b>${t.b}</b>${t.e ? `<em>${t.e}</em>` : ''}${t.dots ? `<span class="dots">${t.dots.slice(0, 12).map(c => `<i style="--c:${c}"></i>`).join('')}</span>` : ''}`;
+    s.left.innerHTML = `<small>${t.soft ? '來過' : '帶走'}</small>${t.dots ? `<span class="dots">${t.dots.slice(0, 8).map(c => `<i style="--c:${c}"></i>`).join('')}</span>` : ''}<b>${t.b}</b>${t.e && !t.soft ? `<em>${t.e}</em>` : ''}`;
+    s.left.title = t.k + '：' + t.b + (t.e ? '・' + t.e : '');
     if (!first) { s.left.classList.remove('new'); void s.left.offsetWidth; s.left.classList.add('new'); }
   });
 }
@@ -590,53 +589,69 @@ function drawMaomao(s, c, w, h, t, dt, k) {
   S.hearts.forEach(q => { c.fillStyle = `rgba(227,100,74,${Math.sin(q.a / 1.6 * Math.PI)})`; c.fillText('♥', q.x + Math.sin(q.a * 4) * 4, q.y); });
 }
 
-/* 03 讀菇：主視覺上，孢子一粒一粒發著光落下 */
+/* 03 讀菇：網站開場的樹冠森林；林間有孢子發著光飄落 */
 function drawDugu(s, c, w, h, t, dt, k) {
   const S = s.state || (s.state = { ps: [] });
-  const im = pic('booth/dugu-cover.webp');
-  if (im) cover(c, im, w, h, .5, .5, 1.02 + k * .05 + Math.sin(t * .25) * .006); else { c.fillStyle = '#0d0b08'; c.fillRect(0, 0, w, h); }
-  c.fillStyle = `rgba(10,8,5,${.18 - k * .12})`; c.fillRect(0, 0, w, h);
+  const im = pic('booth/dugu-forest.webp');
+  if (im) cover(c, im, w, h, .5, .72, 1.42 + k * .07 + Math.sin(t * .25) * .008); else { c.fillStyle = '#1a140e'; c.fillRect(0, 0, w, h); }
   const mine = s.take && s.take.dots && !s.take.soft ? s.take.dots : null;
-  const rate = RM ? 0 : (14 + k * 70);
+  const rate = RM ? 0 : (10 + k * 50);
   let n = rate * dt;
-  while (n > 0) { if (Math.random() < n) S.ps.push({ x: Math.random() * w, y: h * (.08 + Math.random() * .35), vy: 8 + Math.random() * 16, ph: Math.random() * 6, r: .8 + Math.random() * 1.6, life: 0, c: mine && Math.random() < .6 ? mine[Math.random() * mine.length | 0] : '#fff1c9' }); n--; }
-  S.ps.forEach(p => { p.life += dt; p.y += p.vy * dt; p.x += Math.sin(t * 1.3 + p.ph) * 9 * dt; });
-  S.ps = S.ps.filter(p => p.y < h + 4 && p.life < 9);
+  while (n > 0) { if (Math.random() < n) S.ps.push({ x: w * (.2 + Math.random() * .6), y: h * (.05 + Math.random() * .3), vy: 7 + Math.random() * 12, ph: Math.random() * 6, r: .8 + Math.random() * 1.4, life: 0, c: mine && Math.random() < .6 ? mine[Math.random() * mine.length | 0] : '#fff1c9' }); n--; }
+  S.ps.forEach(p => { p.life += dt; p.y += p.vy * dt; p.x += Math.sin(t * 1.3 + p.ph) * 8 * dt; });
+  S.ps = S.ps.filter(p => p.y < h + 4 && p.life < 10);
   S.ps.forEach(p => {
-    const a = Math.min(1, p.life * 1.5) * (.55 + .45 * Math.sin(t * 3 + p.ph));
-    glow(c, p.x, p.y, p.r * 4.5, p.c, a * .35);
+    const a = Math.min(1, p.life * 1.2) * (.5 + .5 * Math.sin(t * 3 + p.ph));
+    glow(c, p.x, p.y, p.r * 4.5, p.c, a * .4);
     c.fillStyle = rgba(p.c, a); c.beginPath(); c.arc(p.x, p.y, p.r * .7, 0, 7); c.fill();
   });
 }
 
-/* 04 灰燼生花：禮盒裡那炷香，真的在燒、在冒煙 */
+/* 04 灰燼生花：網站首頁的香灰粒子 Logo。滑過去，灰被吹散，再慢慢聚回字形 */
 function drawAsh(s, c, w, h, t, dt, k) {
-  const S = s.state || (s.state = { smoke: [[], [], []], ember: [] });
-  const im = pic('booth/ash-pack.webp');
-  if (!im) { c.fillStyle = '#0b0a09'; c.fillRect(0, 0, w, h); return; }
-  const m = cover(c, im, w, h, .82, .45, 1.06 + k * .06);
-  const tx = m.ox + im.naturalWidth * .7455 * m.s, ty = m.oy + im.naturalHeight * .2817 * m.s;
-  const god = s.take && s.take.dots && !s.take.soft ? s.take.dots[0] : '#d9c9a8';
-  // 煙：三縷，沿著上升的點連成線
-  S.smoke.forEach((tr, si) => {
-    if (!RM) tr.push({ x: tx, y: ty, age: 0, ph: si * 2.3 + Math.random() * .2 });
-    tr.forEach(q => { q.age += dt; q.y -= (h * .07 + k * h * .05) * dt; q.x += (Math.sin(q.age * 1.5 + q.ph + t * .35) * (5 + q.age * 7) + k * 6) * dt; });
-    while (tr.length && tr[0].age > 6) tr.shift();
-    c.lineCap = 'round';
-    for (let i = 1; i < tr.length; i++) {
-      const a = tr[i], b = tr[i - 1];
-      c.strokeStyle = rgba(si === 2 ? god : '#f2ece0', Math.max(0, (.42 - a.age * .07) * (si === 2 ? .8 : 1)));
-      c.lineWidth = (1 + a.age * .55) * (1 + k * .5);
-      c.beginPath(); c.moveTo(b.x, b.y); c.lineTo(a.x, a.y); c.stroke();
+  const logo = pic('booth/ash-logo.png');
+  const g0 = c.createRadialGradient(w * .58, h * .42, 0, w * .58, h * .42, h * .9); g0.addColorStop(0, '#2a241d'); g0.addColorStop(1, '#0c0a08');
+  c.fillStyle = g0; c.fillRect(0, 0, w, h);
+  if (!logo) return;
+  const lh = h * .46, lw = lh * logo.naturalWidth / logo.naturalHeight, lx = w * .5 - lw / 2, ly = h * .12;
+  if (!s.state || s.state.lh !== lh) {
+    const off = document.createElement('canvas'); off.width = Math.round(lw); off.height = Math.round(lh);
+    const oc = off.getContext('2d'); oc.drawImage(logo, 0, 0, off.width, off.height);
+    const d = oc.getImageData(0, 0, off.width, off.height).data, pts = [], step = Math.max(2, Math.round(lh / 95));
+    for (let y = 0; y < off.height; y += step) for (let x = 0; x < off.width; x += step) {
+      if (d[(y * off.width + x) * 4 + 3] > 120) { const jx = x + (Math.random() - .5) * step, jy = y + (Math.random() - .5) * step; pts.push({ hx: lx + jx, hy: ly + jy, x: lx + jx + (Math.random() - .5) * w, y: ly + jy + h * (.2 + Math.random() * .6), vx: 0, vy: 0, a: .45 + Math.random() * .5, r: .7 + Math.random() * .9, ph: Math.random() * 7 }); }
     }
+    s.state = { lh, pts, smoke: [], ember: [] };
+  }
+  const S = s.state, mx = s.mx, my = s.my;
+  // 粒子：彈回原位＋游標吹散
+  c.fillStyle = '#e9e1d3';
+  S.pts.forEach(p => {
+    let ax = (p.hx - p.x) * 7, ay = (p.hy - p.y) * 7;
+    if (mx != null) { const dx = p.x - mx, dy = p.y - my, d2 = dx * dx + dy * dy, R = h * .2; if (d2 < R * R) { const f = (1 - Math.sqrt(d2) / R) * 2600; const dd = Math.sqrt(d2) || 1; ax += dx / dd * f; ay += dy / dd * f - 400; } }
+    ax += Math.sin(t * 1.7 + p.ph) * 14; ay += Math.cos(t * 1.3 + p.ph) * 10;
+    p.vx = (p.vx + ax * dt) * Math.pow(.04, dt); p.vy = (p.vy + ay * dt) * Math.pow(.04, dt);
+    if (!RM) { p.x += p.vx * dt; p.y += p.vy * dt; } else { p.x = p.hx; p.y = p.hy; }
+    c.globalAlpha = p.a; c.fillRect(p.x, p.y, p.r * 1.4, p.r * 1.4);
   });
-  // 香頭的火光
-  glow(c, tx, ty + 2, 10 + k * 8 + Math.sin(t * 7) * 1.5, '#ff8a3c', .9);
-  glow(c, tx, ty + 2, 3, '#fff1c0', 1);
-  // 火星
-  if (!RM && Math.random() < dt * (1.2 + k * 5)) S.ember.push({ x: tx, y: ty, vx: (Math.random() - .5) * 12, vy: -10 - Math.random() * 14, a: 0 });
-  S.ember.forEach(e => { e.a += dt; e.x += e.vx * dt; e.y += e.vy * dt; e.vy += 6 * dt; }); S.ember = S.ember.filter(e => e.a < 1.8);
-  S.ember.forEach(e => glow(c, e.x, e.y, 2.6, '#ffb070', 1 - e.a / 1.8));
+  c.globalAlpha = 1;
+  // 字：與網站首頁相同的副標
+  c.fillStyle = 'rgba(233,225,211,.78)'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  const fs = Math.max(11, h * .038);
+  c.font = `400 ${fs}px "Noto Serif TC", serif`;
+  [...'讓灰燼，'].forEach((ch, i) => c.fillText(ch, lx + lw + fs * 3.4, ly + fs * .6 + i * fs * 1.5));
+  [...'再次生花。'].forEach((ch, i) => c.fillText(ch, lx + lw + fs * 1.9, ly + fs * 1.8 + i * fs * 1.5));
+  c.font = `500 ${Math.max(10, h * .032)}px "Cormorant Garamond", serif`; c.fillStyle = 'rgba(233,225,211,.6)';
+  c.fillText('A S H E S   i n t o   B L O O M', lx + lw / 2, ly + lh + h * .06);
+  // 右側：一炷香在燒（網站全站都有這炷香）
+  const ix = w * .92, base = h * .84, top = h * .46 + ((t * .01) % 1) * 0;
+  c.strokeStyle = '#8a4a32'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(ix, base); c.lineTo(ix, top); c.stroke();
+  c.strokeStyle = 'rgba(233,225,211,.4)'; c.lineWidth = 1; c.beginPath(); c.ellipse(ix, base + 2, 11, 3, 0, 0, 7); c.stroke();
+  glow(c, ix, top, 9 + k * 6 + Math.sin(t * 7), '#ff8a3c', .85); glow(c, ix, top, 2.5, '#fff1c0', 1);
+  if (!RM) S.smoke.push({ x: ix, y: top - 3, age: 0 });
+  S.smoke.forEach(q => { q.age += dt; q.y -= h * .07 * dt; q.x += Math.sin(q.age * 1.4 + t * .3) * (4 + q.age * 6) * dt; });
+  while (S.smoke.length && S.smoke[0].age > 6) S.smoke.shift();
+  for (let i = 1; i < S.smoke.length; i++) { const a = S.smoke[i], b = S.smoke[i - 1]; c.strokeStyle = `rgba(242,236,224,${Math.max(0, .36 - a.age * .06)})`; c.lineWidth = 1 + a.age * .45; c.beginPath(); c.moveTo(b.x, b.y); c.lineTo(a.x, a.y); c.stroke(); }
 }
 
 const DRAW = { glyph: drawGoodbai, dog: drawMaomao, spore: drawDugu, incense: drawAsh };
